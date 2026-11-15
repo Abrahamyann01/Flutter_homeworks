@@ -1,4 +1,3 @@
-
 import '../models/book.dart';
 
 List<Book> createBooks() {
@@ -9,12 +8,7 @@ List<Book> createBooks() {
       author: 'Անտուան դը Սենտ-Էքզյուպերի',
       genre: Genre.novel,
     ),
-    Book(
-      id: 2,
-      title: 'Սամվել',
-      author: 'Րաֆֆի',
-      genre: Genre.history,
-    ),
+    Book(id: 2, title: 'Սամվել', author: 'Րաֆֆի', genre: Genre.history),
     Book(
       id: 3,
       title: 'Հարրի Փոթերը',
@@ -45,18 +39,8 @@ List<Book> createBooks() {
       author: 'Ջոն Ռոնալդ Ռուել Թոլքին',
       genre: Genre.fantasy,
     ),
-    Book(
-      id: 8,
-      title: 'Տաղեր',
-      author: 'Եղիշե Չարենց',
-      genre: Genre.poetry,
-    ),
-    Book(
-      id: 9,
-      title: 'Կայծեր',
-      author: 'Րաֆֆի',
-      genre: Genre.novel,
-    ),
+    Book(id: 8, title: 'Տաղեր', author: 'Եղիշե Չարենց', genre: Genre.poetry),
+    Book(id: 9, title: 'Կայծեր', author: 'Րաֆֆի', genre: Genre.novel),
     Book(
       id: 10,
       title: 'Անուշ',

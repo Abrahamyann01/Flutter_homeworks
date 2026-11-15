@@ -1,6 +1,7 @@
-
 import 'package:flutter/material.dart';
+
 import '../models/book.dart';
+import 'star_rating.dart';
 
 class BookTile extends StatelessWidget {
   final Book book;
@@ -21,11 +22,9 @@ class BookTile extends StatelessWidget {
       margin: const EdgeInsets.symmetric(vertical: 4),
       child: ListTile(
         onTap: onTap,
-        leading: const Icon(
-          Icons.menu_book,
-          size: 30,
-          color: Colors.blue,
-        ),
+
+        leading: Checkbox(value: book.isRead, onChanged: onReadChanged),
+
         title: Text(
           book.title,
           style: TextStyle(
@@ -36,32 +35,18 @@ class BookTile extends StatelessWidget {
                 : TextDecoration.none,
           ),
         ),
-        subtitle: Text(
-          '${book.author} • ${book.genre.label}',
-        ),
+
+        subtitle: Text('${book.author} • ${book.genre.label}'),
+
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: List.generate(5, (index) {
-                return Icon(
-                  index < book.rating
-                      ? Icons.star
-                      : Icons.star_border,
-                  color: Colors.amber,
-                  size: 17,
-                );
-              }),
-            ),
-            Checkbox(
-              value: book.isRead,
-              onChanged: onReadChanged,
-            ),
-            const Icon(
-              Icons.arrow_forward_ios,
-              size: 16,
-            ),
+            if (book.rating > 0) ...[
+              StarRating(rating: book.rating, size: 17, showEmpty: false),
+              const SizedBox(width: 5),
+            ],
+
+            const Icon(Icons.arrow_forward_ios, size: 16),
           ],
         ),
       ),

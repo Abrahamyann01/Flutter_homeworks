@@ -1,10 +1,4 @@
-
-enum Genre {
-  novel,
-  history,
-  fantasy,
-  poetry,
-}
+enum Genre { novel, history, fantasy, poetry }
 
 extension GenreExtension on Genre {
   String get label {
@@ -25,8 +19,8 @@ class Book {
   final int id;
   final String title;
   final String author;
-
   final Genre genre;
+
   bool isRead;
   int rating;
 
@@ -34,7 +28,7 @@ class Book {
     required this.id,
     required this.title,
     required this.author,
-    this.genre = Genre.novel,
+    required this.genre,
     this.isRead = false,
     this.rating = 0,
   });

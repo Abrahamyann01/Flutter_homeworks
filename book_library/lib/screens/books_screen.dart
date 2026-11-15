@@ -1,9 +1,9 @@
-
 import 'package:flutter/material.dart';
 
 import '../models/book.dart';
 import '../data/books_data.dart';
 import '../widgets/book_tile.dart';
+import '../widgets/genre_filter.dart';
 import 'book_details_screen.dart';
 
 class BooksScreen extends StatefulWidget {
@@ -14,30 +14,25 @@ class BooksScreen extends StatefulWidget {
 }
 
 class _BooksScreenState extends State<BooksScreen> {
-  String selectedGenre = 'Բոլորը';
+  Genre? selectedGenre;
 
   final List<Book> books = createBooks();
 
-  final TextEditingController searchController =
-      TextEditingController();
-
-  String searchQuery = '';
+  final TextEditingController searchController = TextEditingController();
 
   int get readCount {
     return books.where((book) => book.isRead).length;
   }
 
   List<Book> get filteredBooks {
-    return books.where((book) {
-      final query = searchQuery.toLowerCase().trim();
+    final query = searchController.text.toLowerCase().trim();
 
+    return books.where((book) {
       final matchesSearch =
           book.title.toLowerCase().contains(query) ||
           book.author.toLowerCase().contains(query);
 
-      final matchesGenre =
-          selectedGenre == 'Բոլորը' ||
-          book.genre.label == selectedGenre;
+      final matchesGenre = selectedGenre == null || book.genre == selectedGenre;
 
       return matchesSearch && matchesGenre;
     }).toList();
@@ -65,10 +60,7 @@ class _BooksScreenState extends State<BooksScreen> {
           label: 'Վերականգնել',
           onPressed: () {
             setState(() {
-              books.insert(
-                removedIndex.clamp(0, books.length).toInt(),
-                book,
-              );
+              books.insert(removedIndex.clamp(0, books.length).toInt(), book);
             });
           },
         ),
@@ -105,10 +97,8 @@ class _BooksScreenState extends State<BooksScreen> {
         title: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            const Text(
-              'Իմ Գրադարանը',
-              style: TextStyle(fontSize: 18),
-            ),
+            const Text('Իմ Գրադարանը', style: TextStyle(fontSize: 18)),
+
             Text(
               'Կարդացված $readCount/${books.length}',
               style: const TextStyle(fontSize: 17),
@@ -125,26 +115,23 @@ class _BooksScreenState extends State<BooksScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 12),
             child: TextField(
               controller: searchController,
-              onChanged: (value) {
-                setState(() {
-                  searchQuery = value;
-                });
+              onChanged: (_) {
+                setState(() {});
               },
               decoration: InputDecoration(
                 prefixIcon: const Icon(Icons.search),
                 hintText: 'Որոնել գիրք կամ հեղինակ...',
-                suffixIcon: searchQuery.isNotEmpty
+
+                suffixIcon: searchController.text.isNotEmpty
                     ? IconButton(
                         icon: const Icon(Icons.close),
                         onPressed: () {
                           searchController.clear();
-
-                          setState(() {
-                            searchQuery = '';
-                          });
+                          setState(() {});
                         },
                       )
                     : null,
+
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(30),
                 ),
@@ -154,73 +141,13 @@ class _BooksScreenState extends State<BooksScreen> {
 
           const SizedBox(height: 10),
 
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: [
-                const SizedBox(width: 10),
-
-                ChoiceChip(
-                  label: const Text('Բոլորը'),
-                  selected: selectedGenre == 'Բոլորը',
-                  onSelected: (value) {
-                    setState(() {
-                      selectedGenre = 'Բոլորը';
-                    });
-                  },
-                ),
-
-                const SizedBox(width: 10),
-
-                ChoiceChip(
-                  label: const Text('Վեպ'),
-                  selected: selectedGenre == 'Վեպ',
-                  onSelected: (value) {
-                    setState(() {
-                      selectedGenre = 'Վեպ';
-                    });
-                  },
-                ),
-
-                const SizedBox(width: 10),
-
-                ChoiceChip(
-                  label: const Text('Պատմություն'),
-                  selected: selectedGenre == 'Պատմություն',
-                  onSelected: (value) {
-                    setState(() {
-                      selectedGenre = 'Պատմություն';
-                    });
-                  },
-                ),
-
-                const SizedBox(width: 10),
-
-                ChoiceChip(
-                  label: const Text('Ֆանտաստիկա'),
-                  selected: selectedGenre == 'Ֆանտաստիկա',
-                  onSelected: (value) {
-                    setState(() {
-                      selectedGenre = 'Ֆանտաստիկա';
-                    });
-                  },
-                ),
-
-                const SizedBox(width: 10),
-
-                ChoiceChip(
-                  label: const Text('Բանաստեղծություն'),
-                  selected: selectedGenre == 'Բանաստեղծություն',
-                  onSelected: (value) {
-                    setState(() {
-                      selectedGenre = 'Բանաստեղծություն';
-                    });
-                  },
-                ),
-
-                const SizedBox(width: 10),
-              ],
-            ),
+          GenreFilter(
+            selectedGenre: selectedGenre,
+            onChanged: (genre) {
+              setState(() {
+                selectedGenre = genre;
+              });
+            },
           ),
 
           const SizedBox(height: 10),
@@ -230,10 +157,7 @@ class _BooksScreenState extends State<BooksScreen> {
                 ? const Center(
                     child: Text(
                       'Գրքեր չեն գտնվել',
-                      style: TextStyle(
-                        fontSize: 18,
-                        color: Colors.grey,
-                      ),
+                      style: TextStyle(fontSize: 18, color: Colors.grey),
                     ),
                   )
                 : ListView.separated(
@@ -241,6 +165,7 @@ class _BooksScreenState extends State<BooksScreen> {
                       horizontal: 12,
                       vertical: 8,
                     ),
+
                     itemCount: visibleBooks.length,
 
                     itemBuilder: (context, index) {
